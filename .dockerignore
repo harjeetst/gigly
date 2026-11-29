@@ -1,0 +1,14 @@
+.git
+vendor
+node_modules
+public/build
+public/hot
+.env
+.env.*
+CLAUDE.md
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+bootstrap/cache/*.php

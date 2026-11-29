@@ -1,0 +1,32 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: gigly_test, MYSQL_USER: gigly, MYSQL_PASSWORD: gigly-local, MYSQL_ROOT_PASSWORD: root-local }
+        ports: ["33061:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-retries=30
+      redis:
+        image: redis:8-alpine
+        ports: ["63790:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_mysql, redis, pcntl, bcmath, intl", coverage: pcov }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Allow ledger triggers
+        run: mysql -h127.0.0.1 -P33061 -uroot -proot-local -e "SET GLOBAL log_bin_trust_function_creators = 1"
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G
+      - run: vendor/bin/pest --coverage
