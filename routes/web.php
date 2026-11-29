@@ -12,6 +12,8 @@ use App\Http\Controllers\WebhookController;
 use App\Livewire\Account\Settings;
 use App\Livewire\Contracts\Index as ContractIndex;
 use App\Livewire\Contracts\Show as ContractShow;
+use App\Livewire\Disputes\Create as DisputeCreate;
+use App\Livewire\Disputes\Show as DisputeShow;
 use App\Livewire\Jobs\Browse;
 use App\Livewire\Jobs\Form as JobForm;
 use App\Livewire\Jobs\Mine;
@@ -38,6 +40,8 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/wallet', WalletIndex::class)->name('wallet.index');
     Route::livewire('/contracts', ContractIndex::class)->name('contracts.index');
     Route::livewire('/messages', Inbox::class)->name('messages.index');
+    Route::livewire('/milestones/{milestone}/dispute', DisputeCreate::class)->name('disputes.create');
+    Route::livewire('/disputes/{dispute}', DisputeShow::class)->name('disputes.show');
     Route::post('/jobs/{job}/messages/{freelancer}', ConversationController::class)->name('messages.start');
     Route::livewire('/notifications', NotificationCenter::class)->name('notifications.index');
     Route::get('/fake-checkout/{payment}', [FakeCheckoutController::class, 'show'])->name('fake-checkout.show');

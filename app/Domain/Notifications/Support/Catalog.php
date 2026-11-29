@@ -13,9 +13,12 @@ use App\Domain\Contracts\Events\MilestoneFunded;
 use App\Domain\Contracts\Events\PaymentReleased;
 use App\Domain\Contracts\Events\RevisionRequested;
 use App\Domain\Contracts\Events\WorkSubmitted;
+use App\Domain\Disputes\Events\DisputeOpened;
+use App\Domain\Disputes\Events\DisputeResolved;
 use App\Domain\Jobs\Events\FreelancerInvited;
 use App\Domain\Messaging\Events\MessageReceived;
 use App\Domain\Payments\Events\TopUpSucceeded;
+use App\Domain\Reviews\Events\ReviewPublished;
 use App\Domain\Shared\Events\DomainEvent;
 use App\Domain\Wallet\Events\PayoutReviewed;
 
@@ -40,6 +43,9 @@ class Catalog
             ContractCancelled::class => $row('Cancelled contracts', 'Contract cancelled: :title', 'contracts.show', 'contractId'),
             MessageReceived::class => $row('Messages', 'New message from :title', 'messages.index', null, false),
             TopUpSucceeded::class => $row('Wallet top-ups', 'Funds added to your wallet', 'wallet.index'),
+            DisputeOpened::class => $row('Opened disputes', 'Dispute opened on :title', 'disputes.show', 'disputeId'),
+            DisputeResolved::class => $row('Resolved disputes', 'Dispute resolved on :title', 'disputes.show', 'disputeId'),
+            ReviewPublished::class => $row('Reviews', 'You received a review for :title', 'contracts.show', 'contractId'),
             PayoutReviewed::class => $row('Withdrawals', 'Your withdrawal was reviewed', 'wallet.index'),
         ];
     }

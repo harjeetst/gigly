@@ -12,6 +12,7 @@ use App\Domain\Contracts\Actions\SubmitWork;
 use App\Domain\Contracts\Models\Contract;
 use App\Domain\Contracts\Models\Milestone;
 use App\Domain\Contracts\Sagas\MilestoneFundingSaga;
+use App\Domain\Disputes\Models\Dispute;
 use App\Domain\Shared\Actions\StoreUpload;
 use App\Domain\Shared\ValueObjects\Money;
 use App\Livewire\Concerns\Toasts;
@@ -115,6 +116,7 @@ class Show extends Component
 
         return view('livewire.contracts.show', [
             'contract' => $contract,
+            'disputes' => Dispute::query()->where('contract_id', $contract->id)->pluck('id', 'milestone_id'),
             'isClient' => $user->id === $contract->client_id,
             'isFreelancer' => $user->id === $contract->freelancer_id,
         ])->title($contract->title);

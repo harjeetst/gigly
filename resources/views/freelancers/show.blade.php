@@ -27,6 +27,11 @@
                     <div class="mt-3"><p class="font-medium">{{ $job->title }} · {{ $job->company }}</p><p class="hint">{{ $job->started_on->format('M Y') }} – {{ $job->ended_on?->format('M Y') ?? __('Present') }}</p></div>
                 @empty<p class="hint mt-2">{{ __('Nothing here yet.') }}</p>@endforelse
             </section>
+            <section class="card"><h2>{{ __('Reviews') }}</h2>
+                @forelse ($reviews as $review)
+                    <div class="mt-3"><p class="font-medium"><span aria-label="{{ $review->rating }} / 5">{{ str_repeat('★', $review->rating) }}</span> {{ $review->reviewer->name }}</p><p class="hint">{{ $review->comment }}</p></div>
+                @empty<p class="hint mt-2">{{ __('No reviews yet.') }}</p>@endforelse
+            </section>
         </div>
     </div>
 </x-layouts.app>

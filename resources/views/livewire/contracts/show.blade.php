@@ -52,13 +52,13 @@
                                 <button class="btn-secondary" wire:click="requestRevision({{ $milestone->id }})">{{ __('Request revision') }}</button>
                             </div>
                         @endif
-                        @if (($isClient || $isFreelancer) && in_array($milestone->status->value, ['funded', 'submitted', 'revision_requested']) && Route::has('disputes.create'))
+                        @if (($isClient || $isFreelancer) && in_array($milestone->status->value, ['funded', 'submitted', 'revision_requested']))
                             <a class="btn-ghost btn-sm" href="{{ route('disputes.create', $milestone) }}">{{ __('Open a dispute') }}</a>
                         @endif
-                        @if ($milestone->status->value === 'disputed' && Route::has('disputes.show'))
-                            <a class="link text-sm" href="{{ route('disputes.for-milestone', $milestone) }}">{{ __('View dispute') }}</a>
-                        @endif
                     @endunless
+                    @if ($dispute = $disputes->get($milestone->id))
+                        <a class="link text-sm" href="{{ route('disputes.show', $dispute) }}">{{ __('View dispute') }}</a>
+                    @endif
                 </section>
             @endforeach
 
@@ -75,7 +75,7 @@
         </div>
 
         <aside class="space-y-4">
-            @if (class_exists(\App\Livewire\Reviews\Form::class) && $contract->status->value === 'completed')
+            @if (($isClient || $isFreelancer) && $contract->status->value === 'completed')
                 <livewire:reviews.form :contract-id="$contract->id" />
             @endif
             @if ($isClient || $isFreelancer)

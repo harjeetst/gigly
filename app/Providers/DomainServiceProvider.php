@@ -11,6 +11,8 @@ use App\Domain\Contracts\Models\Contract;
 use App\Domain\Contracts\Models\Milestone;
 use App\Domain\Contracts\Models\MilestoneSubmission;
 use App\Domain\Contracts\Policies\ContractPolicy;
+use App\Domain\Disputes\Models\Dispute;
+use App\Domain\Disputes\Policies\DisputePolicy;
 use App\Domain\Identity\Contracts\KycProvider;
 use App\Domain\Identity\Models\KycVerification;
 use App\Domain\Identity\Models\PortfolioItem;
@@ -29,6 +31,7 @@ use App\Domain\Notifications\Listeners\NotifyAudience;
 use App\Domain\Notifications\Support\Catalog;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
+use App\Domain\Reviews\Models\Review;
 use App\Domain\Shared\Contracts\VirusScanner;
 use App\Domain\Shared\Models\StoredFile;
 use App\Domain\Shared\Services\SignatureVirusScanner;
@@ -66,6 +69,8 @@ class DomainServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'job_post' => JobPost::class,
+            'dispute' => Dispute::class,
+            'review' => Review::class,
             'conversation' => Conversation::class,
             'message' => Message::class,
             'payment' => Payment::class,
@@ -86,6 +91,7 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(Contract::class, ContractPolicy::class);
 
         Gate::policy(Conversation::class, ConversationPolicy::class);
+        Gate::policy(Dispute::class, DisputePolicy::class);
 
         Event::listen(JobCancelled::class, RefundConnectsForCancelledJob::class);
 
