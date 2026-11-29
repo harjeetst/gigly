@@ -19,7 +19,7 @@ class PaymentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(FakeGateway::class, fn () => new FakeGateway((string) config('gigly.payments.fake_secret')));
+        $this->app->bind(FakeGateway::class, fn () => new FakeGateway((string) (config('gigly.payments.fake_secret') ?: config('app.key'))));
 
         // Swapping providers means implementing PaymentGateway and adding a case here.
         $this->app->bind(PaymentGateway::class, fn () => match (config('gigly.payments.gateway')) {

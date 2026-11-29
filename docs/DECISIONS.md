@@ -26,3 +26,4 @@
 | 22 | Web port 8088 (not 8080) and MySQL 33061. | Both defaults collided with services on the development machine. | Non-standard ports. |
 | 23 | Controllers and Livewire call domain actions; no repository layer. | Eloquent is the persistence abstraction. | Domain depends on Eloquent. |
 | 24 | The assistant stopped committing after phase 7. | Owner's instruction: they handle git. | Phases 8–10 are uncommitted. |
+| 25 | Compose reads app behaviour settings only from `DOCKER_*` variables, and `config/app.php` falls back to the key file in the storage volume. | Host `.env` values (debug mode, key) leaked into containers, and `exec` commands had no key. | A second set of variable names; config reads a file. |

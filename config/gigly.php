@@ -19,7 +19,7 @@ return [
     ],
     'payments' => [
         'gateway' => env('PAYMENT_GATEWAY', 'fake'),
-        'fake_secret' => env('FAKE_GATEWAY_SECRET') ?: env('APP_KEY'),
+        'fake_secret' => env('FAKE_GATEWAY_SECRET'), // falls back to the app key
     ],
     'reverb_public' => [
         'key' => env('REVERB_APP_KEY'),

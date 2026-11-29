@@ -1,10 +1,12 @@
 name: gigly
 
+# Compose reads the project .env for ${...}. App behaviour settings therefore use a DOCKER_ prefix,
+# so settings meant for running PHP on the host (APP_DEBUG and the like) never reach the containers.
 x-env: &env
   APP_NAME: Gigly
-  APP_ENV: ${APP_ENV:-local}
-  APP_DEBUG: ${APP_DEBUG:-false}
-  APP_KEY: ${APP_KEY:-}
+  APP_ENV: ${DOCKER_APP_ENV:-local}
+  APP_DEBUG: ${DOCKER_APP_DEBUG:-false}
+  APP_KEY: ${DOCKER_APP_KEY:-}
   APP_URL: http://localhost:${HTTP_PORT:-8088}
   LOG_CHANNEL: json
   DB_CONNECTION: mysql
@@ -40,11 +42,11 @@ x-env: &env
   REVERB_SCHEME: http
   REVERB_PUBLIC_HOST: localhost
   REVERB_PUBLIC_PORT: ${REVERB_PUBLIC_PORT:-8081}
-  PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-fake}
-  STRIPE_SECRET: ${STRIPE_SECRET:-}
-  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-  SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:-}
-  TELESCOPE_ENABLED: ${TELESCOPE_ENABLED:-false}
+  PAYMENT_GATEWAY: ${DOCKER_PAYMENT_GATEWAY:-fake}
+  STRIPE_SECRET: ${DOCKER_STRIPE_SECRET:-}
+  STRIPE_WEBHOOK_SECRET: ${DOCKER_STRIPE_WEBHOOK_SECRET:-}
+  SENTRY_LARAVEL_DSN: ${DOCKER_SENTRY_LARAVEL_DSN:-}
+  TELESCOPE_ENABLED: ${DOCKER_TELESCOPE_ENABLED:-false}
 
 x-app: &app
   image: gigly-app

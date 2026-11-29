@@ -99,7 +99,11 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY'),
+    // The Docker stack generates a key into the storage volume when none is supplied. Reading it here
+    // (not only in the entrypoint) makes it available to `docker compose exec` commands too.
+    'key' => env('APP_KEY') ?: (is_file($keyFile = dirname(__DIR__).'/storage/app/.app_key')
+        ? trim((string) file_get_contents($keyFile))
+        : null),
 
     'previous_keys' => [
         ...array_filter(
