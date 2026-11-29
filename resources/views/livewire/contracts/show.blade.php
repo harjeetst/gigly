@@ -78,7 +78,7 @@
             @if (class_exists(\App\Livewire\Reviews\Form::class) && $contract->status->value === 'completed')
                 <livewire:reviews.form :contract-id="$contract->id" />
             @endif
-            @if (class_exists(\App\Livewire\Messaging\Chat::class) && ($isClient || $isFreelancer))
+            @if ($isClient || $isFreelancer)
                 <livewire:messaging.chat :contract-id="$contract->id" />
             @endif
         </aside>

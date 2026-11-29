@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FreelancerController;
@@ -15,6 +16,8 @@ use App\Livewire\Jobs\Browse;
 use App\Livewire\Jobs\Form as JobForm;
 use App\Livewire\Jobs\Mine;
 use App\Livewire\Jobs\Show as JobShow;
+use App\Livewire\Messaging\Inbox;
+use App\Livewire\Notifications\Center as NotificationCenter;
 use App\Livewire\Profile\Edit as ProfileEdit;
 use App\Livewire\Wallet\Index as WalletIndex;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +37,9 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/settings', Settings::class)->name('settings');
     Route::livewire('/wallet', WalletIndex::class)->name('wallet.index');
     Route::livewire('/contracts', ContractIndex::class)->name('contracts.index');
+    Route::livewire('/messages', Inbox::class)->name('messages.index');
+    Route::post('/jobs/{job}/messages/{freelancer}', ConversationController::class)->name('messages.start');
+    Route::livewire('/notifications', NotificationCenter::class)->name('notifications.index');
     Route::get('/fake-checkout/{payment}', [FakeCheckoutController::class, 'show'])->name('fake-checkout.show');
     Route::post('/fake-checkout/{payment}', [FakeCheckoutController::class, 'complete'])->name('fake-checkout.complete');
     Route::livewire('/contracts/{contract}', ContractShow::class)->name('contracts.show');

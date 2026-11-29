@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Notifications\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class NotificationPreference extends Model
+{
+    protected $fillable = ['user_id', 'event', 'in_app', 'email'];
+
+    protected function casts(): array
+    {
+        return ['in_app' => 'boolean', 'email' => 'boolean'];
+    }
+}

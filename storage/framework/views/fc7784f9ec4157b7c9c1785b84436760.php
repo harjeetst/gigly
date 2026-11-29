@@ -39,9 +39,7 @@
 <?php endif; ?>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($bid->status->isOpen() && $job->status->value === 'published'): ?>
                         <span class="grow"></span>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Route::has('messages.start')): ?>
-                            <form method="POST" action="<?php echo e(route('messages.start', [$job, $bid->freelancer])); ?>"><?php echo csrf_field(); ?><button class="btn-ghost btn-sm"><?php echo e(__('Message')); ?></button></form>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <form method="POST" action="<?php echo e(route('messages.start', [$job, $bid->freelancer])); ?>"><?php echo csrf_field(); ?><button class="btn-ghost btn-sm"><?php echo e(__('Message')); ?></button></form>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($bid->status->value === 'submitted'): ?><button class="btn-secondary btn-sm" wire:click="shortlist(<?php echo e($bid->id); ?>)"><?php echo e(__('Shortlist')); ?></button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         <button class="btn-ghost btn-sm" wire:click="reject(<?php echo e($bid->id); ?>)"><?php echo e(__('Reject')); ?></button>
                         <button class="btn-primary btn-sm" wire:click="accept(<?php echo e($bid->id); ?>)" wire:loading.attr="disabled" wire:confirm="<?php echo e(__('Accept this bid and create a contract?')); ?>"><?php echo e(__('Accept')); ?></button>
@@ -99,6 +97,7 @@
 <?php endif; ?></div>
                 <p class="font-semibold"><?php echo e($mine->money()); ?> · <?php echo e(trans_choice(':count day|:count days', $mine->delivery_days)); ?></p>
                 <p class="whitespace-pre-line text-sm"><?php echo e($mine->cover_letter); ?></p>
+                <form method="POST" action="<?php echo e(route('messages.start', [$job, auth()->user()])); ?>"><?php echo csrf_field(); ?><button class="btn-ghost btn-sm"><?php echo e(__('Message the client')); ?></button></form>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($mine->status->isOpen()): ?>
                     <div class="flex gap-2">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($mine->status->value === 'submitted'): ?><button class="btn-secondary" wire:click="edit"><?php echo e(__('Edit bid')); ?></button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

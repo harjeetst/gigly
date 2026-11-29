@@ -52,6 +52,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return UserFactory::new();
     }
 
+    public function receivesBroadcastNotificationsOn(): string
+    {
+        return "user.{$this->id}";
+    }
+
     public function isClient(): bool
     {
         return $this->hasRole(Role::Client->value);

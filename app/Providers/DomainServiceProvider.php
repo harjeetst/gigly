@@ -22,6 +22,11 @@ use App\Domain\Jobs\Policies\JobPostPolicy;
 use App\Domain\Jobs\Search\DatabaseJobSearch;
 use App\Domain\Jobs\Search\JobSearch;
 use App\Domain\Jobs\Search\MeilisearchJobSearch;
+use App\Domain\Messaging\Models\Conversation;
+use App\Domain\Messaging\Models\Message;
+use App\Domain\Messaging\Policies\ConversationPolicy;
+use App\Domain\Notifications\Listeners\NotifyAudience;
+use App\Domain\Notifications\Support\Catalog;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Shared\Contracts\VirusScanner;
@@ -61,6 +66,8 @@ class DomainServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'job_post' => JobPost::class,
+            'conversation' => Conversation::class,
+            'message' => Message::class,
             'payment' => Payment::class,
             'refund' => Refund::class,
             'bid' => Bid::class,
@@ -78,7 +85,13 @@ class DomainServiceProvider extends ServiceProvider
         Gate::policy(Bid::class, BidPolicy::class);
         Gate::policy(Contract::class, ContractPolicy::class);
 
+        Gate::policy(Conversation::class, ConversationPolicy::class);
+
         Event::listen(JobCancelled::class, RefundConnectsForCancelledJob::class);
+
+        foreach (array_keys(Catalog::all()) as $event) {
+            Event::listen($event, NotifyAudience::class);
+        }
 
         Feature::define('milestone-proposals', fn () => true);
         Feature::define('client-webhooks', fn () => true);

@@ -18,9 +18,7 @@
                     <x-ui.status :status="$bid->status" />
                     @if ($bid->status->isOpen() && $job->status->value === 'published')
                         <span class="grow"></span>
-                        @if (Route::has('messages.start'))
-                            <form method="POST" action="{{ route('messages.start', [$job, $bid->freelancer]) }}">@csrf<button class="btn-ghost btn-sm">{{ __('Message') }}</button></form>
-                        @endif
+                        <form method="POST" action="{{ route('messages.start', [$job, $bid->freelancer]) }}">@csrf<button class="btn-ghost btn-sm">{{ __('Message') }}</button></form>
                         @if ($bid->status->value === 'submitted')<button class="btn-secondary btn-sm" wire:click="shortlist({{ $bid->id }})">{{ __('Shortlist') }}</button>@endif
                         <button class="btn-ghost btn-sm" wire:click="reject({{ $bid->id }})">{{ __('Reject') }}</button>
                         <button class="btn-primary btn-sm" wire:click="accept({{ $bid->id }})" wire:loading.attr="disabled" wire:confirm="{{ __('Accept this bid and create a contract?') }}">{{ __('Accept') }}</button>
@@ -36,6 +34,7 @@
                 <div class="flex items-center justify-between"><h2>{{ __('Your bid') }}</h2><x-ui.status :status="$mine->status" /></div>
                 <p class="font-semibold">{{ $mine->money() }} · {{ trans_choice(':count day|:count days', $mine->delivery_days) }}</p>
                 <p class="whitespace-pre-line text-sm">{{ $mine->cover_letter }}</p>
+                <form method="POST" action="{{ route('messages.start', [$job, auth()->user()]) }}">@csrf<button class="btn-ghost btn-sm">{{ __('Message the client') }}</button></form>
                 @if ($mine->status->isOpen())
                     <div class="flex gap-2">
                         @if ($mine->status->value === 'submitted')<button class="btn-secondary" wire:click="edit">{{ __('Edit bid') }}</button>@endif
