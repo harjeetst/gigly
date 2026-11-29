@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../views/**/*.blade.php';
+@source '../../app/**/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --color-brand-50: #ecfdf8;
+    --color-brand-100: #d1faec;
+    --color-brand-200: #a7f3da;
+    --color-brand-300: #6ee7c2;
+    --color-brand-400: #2dd4a4;
+    --color-brand-500: #0fb889;
+    --color-brand-600: #047857;
+    --color-brand-700: #046248;
+    --color-brand-800: #064e3a;
+    --color-brand-900: #063f31;
+
+    --color-canvas: var(--g-canvas);
+    --color-surface: var(--g-surface);
+    --color-muted: var(--g-muted);
+    --color-line: var(--g-line);
+    --color-ink: var(--g-ink);
+    --color-soft: var(--g-soft);
+}
+
+:root {
+    --g-canvas: #f7f8fa;
+    --g-surface: #ffffff;
+    --g-muted: #f1f3f6;
+    --g-line: #e3e7ed;
+    --g-ink: #101828;
+    --g-soft: #556072;
+    color-scheme: light;
+}
+
+.dark {
+    --g-canvas: #0b0f14;
+    --g-surface: #131922;
+    --g-muted: #1b2330;
+    --g-line: #283142;
+    --g-ink: #eef2f7;
+    --g-soft: #a3afc2;
+    color-scheme: dark;
+}
+
+@layer base {
+    body { @apply bg-canvas text-ink font-sans antialiased; }
+    h1 { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
+    h2 { @apply text-lg font-semibold tracking-tight; }
+    h3 { @apply font-semibold; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+    .card { @apply rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6; }
+    .link { @apply font-medium text-brand-600 underline-offset-2 hover:underline dark:text-brand-300; }
+    .hint { @apply text-sm text-soft; }
+
+    .btn { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+    .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+    .btn-secondary { @apply btn border-line bg-surface text-ink hover:bg-muted; }
+    .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+    .btn-ghost { @apply btn text-soft hover:bg-muted hover:text-ink; }
+    .btn-sm { @apply rounded-lg px-3 py-1.5 text-xs; }
+
+    .label { @apply mb-1.5 block text-sm font-medium; }
+    .input { @apply block w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-soft/70 focus:border-brand-500; }
+    .input[aria-invalid='true'] { @apply border-red-600; }
+    .error { @apply mt-1 text-sm text-red-700 dark:text-red-400; }
+    .check { @apply size-4 rounded border-line accent-brand-600; }
+
+    .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+    .badge-gray { @apply badge bg-muted text-soft; }
+    .badge-green { @apply badge bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300; }
+    .badge-amber { @apply badge bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300; }
+    .badge-red { @apply badge bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300; }
+    .badge-blue { @apply badge bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300; }
+
+    .table { @apply w-full text-left text-sm; }
+    .table th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-soft; }
+    .table td { @apply border-b border-line px-3 py-3 align-top; }
+
+    .nav-link { @apply rounded-lg px-3 py-2 text-sm font-medium text-soft hover:bg-muted hover:text-ink; }
+    .nav-link[aria-current='page'] { @apply bg-muted text-ink; }
+    .skeleton { @apply animate-pulse rounded-lg bg-muted; }
+}
