@@ -12,3 +12,4 @@ Schedule::job(new RelayOutbox)->everyMinute();
 Schedule::command('gigly:close-stale-jobs')->dailyAt('01:00')->onOneServer()->withoutOverlapping();
 Schedule::command('model:prune', ['--model' => [OutboxMessage::class]])->daily();
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+Schedule::command('gigly:reconcile')->dailyAt('02:00')->onOneServer()->withoutOverlapping();

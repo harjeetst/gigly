@@ -17,10 +17,15 @@ use App\Domain\Jobs\Search\MeilisearchJobSearch;
 use App\Domain\Shared\Contracts\VirusScanner;
 use App\Domain\Shared\Models\StoredFile;
 use App\Domain\Shared\Services\SignatureVirusScanner;
+use App\Domain\Wallet\Models\LedgerTransaction;
+use App\Domain\Wallet\Models\PayoutRequest;
+use App\Domain\Wallet\Models\Wallet;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -45,12 +50,20 @@ class DomainServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'job_post' => JobPost::class,
+            'ledger_transaction' => LedgerTransaction::class,
+            'payout_request' => PayoutRequest::class,
             'kyc_verification' => KycVerification::class,
             'portfolio_item' => PortfolioItem::class,
             'file' => StoredFile::class,
         ]);
 
         Gate::policy(JobPost::class, JobPostPolicy::class);
+
+        Event::listen(Registered::class, function (Registered $event) {
+            if ($event->user instanceof User) {
+                Wallet::for($event->user->id);
+            }
+        });
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
     }
