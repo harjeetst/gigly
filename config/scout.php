@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Domain\Jobs\Models\JobPost;
 
 return [
 
@@ -117,12 +118,7 @@ return [
     'algolia' => [
         'id' => env('ALGOLIA_APP_ID', ''),
         'secret' => env('ALGOLIA_SECRET', ''),
-        'index-settings' => [
-            // 'users' => [
-            //     'searchableAttributes' => ['id', 'name', 'email'],
-            //     'attributesForFaceting'=> ['filterOnly(email)'],
-            // ],
-        ],
+        'index-settings' => [],
     ],
 
     /*
@@ -142,15 +138,11 @@ return [
         'host' => env('MEILISEARCH_HOST', 'http://localhost:7700'),
         'key' => env('MEILISEARCH_KEY'),
         'index-settings' => [
-            // 'users' => [
-            //     'filterableAttributes' => ['id', 'name', 'email'],
-            //     'embedders' => [
-            //         'default' => [
-            //             'source' => 'userProvided',
-            //             'dimensions' => 1536,
-            //         ],
-            //     ],
-            // ],
+            JobPost::class => [
+                'searchableAttributes' => ['title', 'skills', 'description'],
+                'filterableAttributes' => ['id', 'category_id', 'skill_ids', 'budget_type', 'budget_min_minor', 'budget_max_minor', 'experience_level', 'published_at'],
+                'sortableAttributes' => ['id', 'published_at', 'budget_min_minor', 'budget_max_minor'],
+            ],
         ],
         'model-settings' => [
             // User::class => [

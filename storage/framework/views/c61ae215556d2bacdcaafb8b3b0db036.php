@@ -4,6 +4,7 @@
     $links[] = ['jobs.index', 'jobs.index', __('Find work')];
     if ($user) {
         $links[] = ['dashboard', 'dashboard', __('Dashboard')];
+        $links[] = ['jobs.mine', 'jobs.mine', __('My jobs')];
         $links[] = ['contracts.index', 'contracts.*', __('Contracts')];
         $links[] = ['messages.index', 'messages.*', __('Messages')];
         $links[] = ['wallet.index', 'wallet.*', __('Wallet')];
