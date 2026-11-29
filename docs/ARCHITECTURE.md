@@ -30,6 +30,8 @@ Redis: cache, queues (Horizon), locks, rate limits    Meilisearch: job search   
 | Disputes | disputes, evidence, resolution | Shared, Contracts, Wallet |
 | Webhooks | outgoing client webhooks | Shared (listens to events) |
 
+The "may depend on" column is the intent; it is a convention checked in review, not enforced by a tool. In practice `Bidding\AcceptBid` calls `Contracts\CreateContract`, the Contracts saga defines `TopUpRequester` for Payments to implement, and Wallet defines `PayoutSender` and `ExternalTotals` for the same reason.
+
 Rules: only the Wallet module writes ledger tables (through `Ledger::post`). Controllers and Livewire components authorize, validate and call one Action. Cross-module side effects go through domain events.
 
 Layout inside a module: `Models/ Actions/ Data/ Enums/ Events/ Policies/ Jobs/`.
@@ -115,6 +117,7 @@ stateDiagram-v2
   active --> disputed
   in_review --> disputed
   disputed --> active
+  disputed --> in_review: other work awaiting review
   disputed --> completed
   disputed --> cancelled
   pending_funding --> cancelled

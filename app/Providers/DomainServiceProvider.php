@@ -19,6 +19,7 @@ use App\Domain\Identity\Models\PortfolioItem;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\FakeKycProvider;
 use App\Domain\Jobs\Events\JobCancelled;
+use App\Domain\Jobs\Events\JobPublished;
 use App\Domain\Jobs\Models\JobPost;
 use App\Domain\Jobs\Policies\JobPostPolicy;
 use App\Domain\Jobs\Search\DatabaseJobSearch;
@@ -33,16 +34,21 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Reviews\Models\Review;
 use App\Domain\Shared\Contracts\VirusScanner;
+use App\Domain\Shared\Models\Setting;
 use App\Domain\Shared\Models\StoredFile;
 use App\Domain\Shared\Services\SignatureVirusScanner;
 use App\Domain\Wallet\Models\LedgerTransaction;
 use App\Domain\Wallet\Models\PayoutRequest;
 use App\Domain\Wallet\Models\Wallet;
+use App\Domain\Webhooks\Listeners\QueueClientWebhooks;
+use App\Domain\Webhooks\Models\WebhookEndpoint;
+use App\Domain\Webhooks\Services\UrlGuard;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -55,6 +61,7 @@ class DomainServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(UrlGuard::class, fn () => new UrlGuard);
         $this->app->bind(KycProvider::class, FakeKycProvider::class);
         $this->app->bind(VirusScanner::class, SignatureVirusScanner::class);
 
@@ -69,6 +76,7 @@ class DomainServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'job_post' => JobPost::class,
+            'webhook_endpoint' => WebhookEndpoint::class,
             'dispute' => Dispute::class,
             'review' => Review::class,
             'conversation' => Conversation::class,
@@ -95,12 +103,17 @@ class DomainServiceProvider extends ServiceProvider
 
         Event::listen(JobCancelled::class, RefundConnectsForCancelledJob::class);
 
+        // Explicit invalidation: the landing cache is dropped when the set of open jobs changes.
+        Event::listen([JobPublished::class, JobCancelled::class], fn () => Cache::tags(['landing'])->flush());
+
         foreach (array_keys(Catalog::all()) as $event) {
             Event::listen($event, NotifyAudience::class);
         }
 
-        Feature::define('milestone-proposals', fn () => true);
-        Feature::define('client-webhooks', fn () => true);
+        // Global switches managed in the admin panel; on unless turned off.
+        foreach (['milestone-proposals', 'client-webhooks'] as $flag) {
+            Feature::define($flag, fn () => Setting::int("feature:{$flag}", 1) === 1);
+        }
 
         Event::listen(Registered::class, function (Registered $event) {
             if ($event->user instanceof User) {
@@ -108,6 +121,24 @@ class DomainServiceProvider extends ServiceProvider
             }
         });
 
-        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
+        RateLimiter::for('api', function (Request $request) {
+            $user = $request->user();
+            $plan = $user instanceof User ? $user->api_plan : 'free';
+
+            return Limit::perMinute((int) config("gigly.api_rate_limits.{$plan}", 60))->by($user instanceof User ? "u{$user->id}" : (string) $request->ip());
+        });
+
+        // The API documentation is public.
+        Gate::define('viewApiDocs', fn (?User $user = null) => true);
+
+        foreach (array_keys(Catalog::all()) as $event) {
+            Event::listen($event, QueueClientWebhooks::class);
+        }
+
+        // Per address, and per targeted account so a distributed attack is slowed too.
+        RateLimiter::for('auth', fn (Request $request) => array_filter([
+            Limit::perMinute(20)->by((string) $request->ip()),
+            is_string($email = $request->input('email')) ? Limit::perMinute(10)->by('email:'.strtolower($email)) : null,
+        ]));
     }
 }

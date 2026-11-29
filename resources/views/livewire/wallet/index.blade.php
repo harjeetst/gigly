@@ -1,5 +1,5 @@
 @php use App\Domain\Shared\ValueObjects\Money; @endphp
-<div class="space-y-6">
+<div class="space-y-6" @if ($processing) wire:poll.3s @endif>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1>{{ __('Wallet') }}</h1>
         <div>

@@ -1,46 +1,117 @@
 # Gigly
 
-A freelance marketplace (Upwork/Fiverr-style) built with Laravel and MySQL.
+A freelance marketplace (Upwork/Fiverr-style): jobs, bidding, milestone contracts, escrow on a double-entry ledger, real-time chat, disputes, an admin panel and a REST API. Laravel 13, PHP 8.4, MySQL 8, Redis, Livewire 4, Tailwind 4.
 
-> **Status:** planning. No application code exists yet, so there is nothing to install or run. The features below describe what is planned.
+![Landing page](docs/screenshots/landing.png)
 
-## Planned features
+## Quick start
 
-- **Accounts:** client, freelancer and admin roles, email verification, 2FA, optional passkeys, profiles and KYC
-- **Jobs:** posting, drafts, search and filters, saved jobs, invitations
-- **Bidding:** one bid per job, connects, shortlisting and acceptance
-- **Contracts:** milestones, deliverables, approvals and automatic release
-- **Wallet:** double-entry ledger, escrow, platform fees, refunds, payouts, reconciliation
-- **Payments:** Stripe (test mode) behind a gateway interface, with a fake gateway for local development
-- **Messaging:** real-time chat and notifications
-- **Trust:** two-way reviews and dispute resolution
-- **Admin:** moderation, KYC, disputes, payouts, fees, revenue, audit log, feature flags
-- **API:** versioned REST API with OpenAPI docs and outgoing webhooks
+Requires Docker with Compose.
 
-## Planned stack
+```bash
+docker compose up -d --build
+```
 
-| Area | Technology |
+The first start migrates, seeds demo data and builds the search index. Then open **http://localhost:8088**.
+
+| Service | URL |
 | --- | --- |
-| Backend | Laravel 13, PHP 8.3+ |
-| Data | MySQL 8, Redis |
-| Frontend | Blade, Livewire, Alpine.js, Tailwind CSS v4 |
-| Services | Horizon, Reverb, Scout + Meilisearch, Sanctum |
-| Quality | Pest, Larastan (level 8+), Pint, GitHub Actions |
-| Local environment | Docker Compose, MinIO, Mailpit |
+| Site | http://localhost:8088 |
+| API docs (OpenAPI) | http://localhost:8088/docs/api |
+| Mailpit (outgoing email) | http://localhost:8025 |
+| MinIO console | http://localhost:9001 (`gigly` / `gigly-local-secret`) |
+| Horizon, Pulse | `/horizon`, `/pulse` (sign in as admin) |
+| Health check | http://localhost:8088/health |
 
-## Roadmap
+Ports are configurable: `HTTP_PORT`, `REVERB_PUBLIC_PORT` (8081), `FORWARD_DB_PORT` (33061), `FORWARD_REDIS_PORT` (63790). Start over with `docker compose down -v`.
 
-- [ ] Architecture plan
-- [ ] Phase 0: Docker, CI, tooling, project skeleton
-- [ ] Phase 1: Auth, roles, profiles
-- [ ] Phase 2: Jobs and search
-- [ ] Phase 3: Wallet and ledger
-- [ ] Phase 4: Bidding, contracts, milestones
-- [ ] Phase 5: Payments and webhooks
-- [ ] Phase 6: Messaging and notifications
-- [ ] Phase 7: Reviews and disputes
-- [ ] Phase 8: Admin panel
-- [ ] Phase 9: REST API, docs, outgoing webhooks
-- [ ] Phase 10: UI polish, load tests, security review, documentation
+The compose file is for local use: it has default passwords and runs with `APP_ENV=local`.
 
-Setup instructions, demo credentials, architecture, testing, API documentation and screenshots will be added as the corresponding parts are built.
+## Demo accounts
+
+Password for all: **`Password123!`**
+
+| Role | Email |
+| --- | --- |
+| Admin | `admin@gigly.test` |
+| Client | `client@gigly.test` |
+| Freelancer | `freelancer@gigly.test` |
+
+### Things to try
+1. As the client, post a job; as the freelancer, bid on it; accept the bid.
+2. Fund the milestone. If the wallet is short you are sent to the fake checkout.
+3. Submit work as the freelancer (attach a file), then approve it, or open a dispute and resolve it as admin.
+4. Open the same chat in two browsers.
+5. Watch the ledger on `/wallet`, then run the reconciliation from `/admin`.
+
+## Screenshots
+
+| Job search | Contract workspace |
+| --- | --- |
+| ![Jobs](docs/screenshots/jobs.png) | ![Contract](docs/screenshots/contract-workspace.png) |
+| **Wallet** | **Admin** |
+| ![Wallet](docs/screenshots/wallet.png) | ![Admin](docs/screenshots/admin.png) |
+| **Client dashboard** | **Mobile, dark mode** |
+| ![Dashboard](docs/screenshots/dashboard-client.png) | <img src="docs/screenshots/mobile-dark.png" width="240" alt="Mobile dashboard in dark mode"> |
+
+## Architecture
+
+A modular monolith: domain code in `app/Domain/*` (Actions, Models, Enums, Events, Policies), thin HTTP and Livewire layers.
+
+- **Money:** integer minor units; every movement is a balanced, immutable ledger transaction posted by one service, under row locks, with idempotency keys.
+- **Events:** transactional outbox, idempotent consumers.
+- **Workflows:** sagas for milestone funding and card refunds; state machines for jobs, bids, contracts, milestones, disputes, payouts.
+- **Concurrency:** bid acceptance is protected by a Redis lock, a row lock and a unique index.
+
+Details: [architecture](docs/ARCHITECTURE.md) · [decisions](docs/DECISIONS.md) · [security review](docs/SECURITY.md) · [performance](docs/PERFORMANCE.md) · [**known gaps**](docs/KNOWN_GAPS.md)
+
+## Developing on the host
+
+Needs PHP 8.4 (`pcntl`, `pdo_mysql`, `redis`), Composer and Node 22. The services still run in Docker.
+
+```bash
+docker compose up -d mysql redis meilisearch mailpit
+composer install && npm install && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan migrate:fresh --seed && php artisan gigly:search-sync
+php artisan serve            # plus: php artisan horizon, reverb:start --port=8081, schedule:work
+```
+
+## Testing
+
+Tests use the `gigly_test` database and Redis from Docker.
+
+```bash
+vendor/bin/pest                                   # unit, feature, concurrency
+vendor/bin/phpstan analyse --memory-limit=1G      # Larastan level 8
+vendor/bin/pint --test
+```
+
+Concurrency tests fork real processes against MySQL. Line coverage on 2026-11-29: Wallet 98.0%, Contracts 93.1%, Bidding 94.5%, Payments 83.1%, overall 80.7%. Load tests: see [performance](docs/PERFORMANCE.md).
+
+## API
+
+`/api/v1`, JSON:API resources, Sanctum tokens with abilities, cursor pagination, RFC 7807 errors, rate limits per plan. Interactive docs at `/docs/api`; a snapshot is in [docs/openapi.json](docs/openapi.json).
+
+```bash
+TOKEN=$(curl -s http://localhost:8088/api/v1/tokens -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -d '{"email":"freelancer@gigly.test","password":"Password123!","device_name":"cli","abilities":["jobs:read","wallet:read"]}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+curl -g "http://localhost:8088/api/v1/jobs?page[size]=3&sort=budget_high" -H "Authorization: Bearer $TOKEN"
+```
+
+Every other POST needs an `Idempotency-Key` header. Money is in minor units.
+
+Outgoing webhooks are signed `X-Gigly-Signature: t=<unix>,v1=<hex>`, where `v1 = HMAC-SHA256("<t>.<raw body>", secret)`.
+
+## Operations
+
+| Command | Purpose | Schedule |
+| --- | --- | --- |
+| `gigly:auto-release` | Release unreviewed milestones | every 10 min |
+| `gigly:reconcile [--repair]` | Prove the ledger | nightly |
+| `gigly:close-stale-jobs` | Close old or expired jobs | nightly |
+| `gigly:publish-reviews` | Publish one-sided reviews after the window | daily |
+| `gigly:search-sync` | Rebuild the search index | manual |
+| `gigly:make-admin {email}` | Grant admin | manual |
+
+**Stripe test mode:** set `PAYMENT_GATEWAY=stripe`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` and point a webhook at `/webhooks/stripe` (events: `checkout.session.*`, `refund.*`). Not yet verified against Stripe.

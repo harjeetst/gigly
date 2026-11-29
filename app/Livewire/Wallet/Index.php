@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Wallet;
 
+use App\Domain\Payments\Models\Payment;
 use App\Domain\Shared\ValueObjects\Money;
 use App\Domain\Wallet\Actions\RequestPayout;
 use App\Domain\Wallet\Enums\TransactionType;
@@ -85,6 +86,8 @@ class Index extends Component
             ->mapWithKeys(fn (LedgerAccount $a) => [$a->type->value => $a->balance]);
 
         return view('livewire.wallet.index', [
+            // Top-ups are credited by a queued webhook handler, so keep refreshing while one is in flight.
+            'processing' => Payment::query()->where('user_id', $user->id)->where('status', 'pending')->where('created_at', '>', now()->subMinutes(5))->exists(),
             'balances' => $balances,
             'entries' => $statement->query($user->id, $filters)->paginate(15),
             'flow' => $statement->monthlyFlow($user->id, $this->currency),

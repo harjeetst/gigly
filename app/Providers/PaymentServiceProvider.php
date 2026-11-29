@@ -27,7 +27,10 @@ class PaymentServiceProvider extends ServiceProvider
                 (string) config('services.stripe.secret') ?: throw new RuntimeException('STRIPE_SECRET is not set.'),
                 (string) config('services.stripe.webhook_secret') ?: throw new RuntimeException('STRIPE_WEBHOOK_SECRET is not set.'),
             ),
-            'fake' => $this->app->make(FakeGateway::class),
+            // The fake gateway creates money on request, so it must never run in production.
+            'fake' => $this->app->isProduction()
+                ? throw new RuntimeException('The fake payment gateway is disabled in production.')
+                : $this->app->make(FakeGateway::class),
             default => throw new RuntimeException('Unknown payment gateway.'),
         });
 

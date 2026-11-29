@@ -10,6 +10,7 @@ use App\Domain\Identity\Services\TwoFactor;
 use App\Domain\Shared\Services\Audit;
 use App\Livewire\Concerns\Toasts;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -63,6 +64,9 @@ class Settings extends Component
 
         $user = $this->currentUser();
         $user->forceFill(['password' => $this->newPassword])->save();
+        // Other sessions end through AuthenticateSession; API tokens are revoked here.
+        $user->tokens()->delete();
+        Auth::guard('web')->login($user);
         Audit::log('auth.password_changed', $user);
         $this->reset('currentPassword', 'newPassword', 'newPassword_confirmation');
         $this->toast(__('Password changed.'));

@@ -54,6 +54,8 @@
     h3 { @apply font-semibold; }
     :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
     [x-cloak] { display: none !important; }
+    /* Grid items may shrink below their content, so long titles truncate instead of widening the page. */
+    .grid > * { min-width: 0; }
 }
 
 @utility btn { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }

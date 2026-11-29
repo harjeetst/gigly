@@ -7,11 +7,14 @@ use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FreelancerController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StatementExportController;
 use App\Http\Controllers\WebhookController;
 use App\Livewire\Account\Settings;
+use App\Livewire\Admin;
 use App\Livewire\Contracts\Index as ContractIndex;
 use App\Livewire\Contracts\Show as ContractShow;
+use App\Livewire\Dashboard;
 use App\Livewire\Disputes\Create as DisputeCreate;
 use App\Livewire\Disputes\Show as DisputeShow;
 use App\Livewire\Jobs\Browse;
@@ -29,12 +32,12 @@ require __DIR__.'/auth.php';
 // Authenticated by signature, not by session; CSRF is disabled for this path.
 Route::post('/webhooks/{gateway}', WebhookController::class)->name('webhooks.gateway');
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', HomeController::class)->name('home');
 Route::get('/health', HealthController::class)->name('health');
 Route::get('/freelancers/{user}', [FreelancerController::class, 'show'])->name('freelancers.show');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('/dashboard', Dashboard::class)->name('dashboard');
     Route::livewire('/profile', ProfileEdit::class)->name('profile.edit');
     Route::livewire('/settings', Settings::class)->name('settings');
     Route::livewire('/wallet', WalletIndex::class)->name('wallet.index');
@@ -57,3 +60,15 @@ Route::middleware('auth')->group(function () {
 // Declared after the authenticated group so /jobs/create is not read as a slug.
 Route::livewire('/jobs', Browse::class)->name('jobs.index');
 Route::livewire('/jobs/{job}', JobShow::class)->name('jobs.show');
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::livewire('/', Admin\Dashboard::class)->name('dashboard');
+    Route::livewire('/users', Admin\Users::class)->name('users');
+    Route::livewire('/kyc', Admin\Kyc::class)->name('kyc');
+    Route::livewire('/jobs', Admin\Jobs::class)->name('jobs');
+    Route::livewire('/disputes', Admin\Disputes::class)->name('disputes');
+    Route::livewire('/payouts', Admin\Payouts::class)->name('payouts');
+    Route::livewire('/webhooks', Admin\Webhooks::class)->name('webhooks');
+    Route::livewire('/settings', Admin\Settings::class)->name('settings');
+    Route::livewire('/audit', Admin\AuditLog::class)->name('audit');
+});

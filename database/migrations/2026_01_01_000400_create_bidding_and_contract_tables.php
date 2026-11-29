@@ -25,6 +25,8 @@ return new class extends Migration
             $table->unique(['job_post_id', 'freelancer_id']);
             $table->index(['job_post_id', 'status']);
             $table->index(['freelancer_id', 'status', 'id']);
+            // "My bids" lists newest first without a status filter.
+            $table->index(['freelancer_id', 'id']);
         });
 
         Schema::create('connect_transactions', function (Blueprint $table) {
