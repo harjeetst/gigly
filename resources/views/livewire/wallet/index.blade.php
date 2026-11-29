@@ -19,9 +19,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <section class="card lg:col-span-2"><h2 class="mb-4">{{ __('Last six months') }}</h2><x-ui.flow-chart :flow="$flow" :currency="$currency" /></section>
         <div class="space-y-4">
-            @if (class_exists(\App\Livewire\Wallet\TopUp::class))
-                <livewire:wallet.top-up :currency="$currency" :key="'topup-'.$currency" />
-            @endif
+            <livewire:wallet.top-up :currency="$currency" :key="'topup-'.$currency" />
             <form class="card space-y-3" wire:submit="withdraw">
                 <h2>{{ __('Withdraw') }}</h2>
                 <x-ui.field name="withdrawAmount" :label="__('Amount (:currency)', ['currency' => $currency])" inputmode="decimal" wire:model="withdrawAmount" />

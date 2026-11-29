@@ -103,8 +103,7 @@
 <?php unset($__componentOriginalbad545aff1570d11e8f501a8a1f30246); ?>
 <?php endif; ?></section>
         <div class="space-y-4">
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(class_exists(\App\Livewire\Wallet\TopUp::class)): ?>
-                <?php
+            <?php
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
@@ -130,7 +129,6 @@ unset($__params);
 unset($__componentSlots);
 unset($__split);
 ?>
-            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <form class="card space-y-3" wire:submit="withdraw">
                 <h2><?php echo e(__('Withdraw')); ?></h2>
                 <?php if (isset($component)) { $__componentOriginald816e58425c8bb369623a9433739178c = $component; } ?>

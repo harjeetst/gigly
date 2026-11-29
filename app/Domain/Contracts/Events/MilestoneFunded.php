@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Contracts\Events;
+
+use App\Domain\Shared\Events\DomainEvent;
+
+class MilestoneFunded extends DomainEvent
+{
+    public function __construct(public int $milestoneId, public int $contractId, public int $clientId, public int $freelancerId, public string $title, public int $amountMinor, public string $currency) {}
+
+    public static function name(): string
+    {
+        return 'milestone.funded';
+    }
+
+    public function audience(): array
+    {
+        return [$this->freelancerId, $this->clientId];
+    }
+}

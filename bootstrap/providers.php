@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Providers\AppServiceProvider;
 use App\Providers\DomainServiceProvider;
 use App\Providers\HorizonServiceProvider;
+use App\Providers\PaymentServiceProvider;
 
 return [
     AppServiceProvider::class,
     DomainServiceProvider::class,
     HorizonServiceProvider::class,
+    PaymentServiceProvider::class,
 ];

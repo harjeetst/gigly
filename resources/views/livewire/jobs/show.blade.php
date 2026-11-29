@@ -12,11 +12,11 @@
             @endif
         </article>
 
-        @if (class_exists(\App\Livewire\Bidding\Panel::class) && auth()->check())
+        @auth
             <livewire:bidding.panel :job-id="$job->id" />
-        @elseif (! auth()->check())
+        @else
             <x-ui.empty :title="__('Want to bid on this job?')"><a class="btn-primary" href="{{ route('login') }}">{{ __('Log in to bid') }}</a></x-ui.empty>
-        @endif
+        @endauth
     </div>
 
     <aside class="space-y-4">

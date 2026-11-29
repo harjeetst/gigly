@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FreelancerController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\StatementExportController;
+use App\Http\Controllers\WebhookController;
 use App\Livewire\Account\Settings;
+use App\Livewire\Contracts\Index as ContractIndex;
+use App\Livewire\Contracts\Show as ContractShow;
 use App\Livewire\Jobs\Browse;
 use App\Livewire\Jobs\Form as JobForm;
 use App\Livewire\Jobs\Mine;
@@ -17,6 +21,9 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
 
+// Authenticated by signature, not by session; CSRF is disabled for this path.
+Route::post('/webhooks/{gateway}', WebhookController::class)->name('webhooks.gateway');
+
 Route::view('/', 'welcome')->name('home');
 Route::get('/health', HealthController::class)->name('health');
 Route::get('/freelancers/{user}', [FreelancerController::class, 'show'])->name('freelancers.show');
@@ -26,6 +33,10 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/profile', ProfileEdit::class)->name('profile.edit');
     Route::livewire('/settings', Settings::class)->name('settings');
     Route::livewire('/wallet', WalletIndex::class)->name('wallet.index');
+    Route::livewire('/contracts', ContractIndex::class)->name('contracts.index');
+    Route::get('/fake-checkout/{payment}', [FakeCheckoutController::class, 'show'])->name('fake-checkout.show');
+    Route::post('/fake-checkout/{payment}', [FakeCheckoutController::class, 'complete'])->name('fake-checkout.complete');
+    Route::livewire('/contracts/{contract}', ContractShow::class)->name('contracts.show');
     Route::get('/wallet/export', StatementExportController::class)->name('wallet.export');
     Route::livewire('/my-jobs', Mine::class)->name('jobs.mine');
     Route::livewire('/jobs/create', JobForm::class)->name('jobs.create');

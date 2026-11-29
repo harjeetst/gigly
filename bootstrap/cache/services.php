@@ -48,6 +48,7 @@
     44 => 'App\\Providers\\AppServiceProvider',
     45 => 'App\\Providers\\DomainServiceProvider',
     46 => 'App\\Providers\\HorizonServiceProvider',
+    47 => 'App\\Providers\\PaymentServiceProvider',
   ),
   'eager' => 
   array (
@@ -82,6 +83,7 @@
     28 => 'App\\Providers\\AppServiceProvider',
     29 => 'App\\Providers\\DomainServiceProvider',
     30 => 'App\\Providers\\HorizonServiceProvider',
+    31 => 'App\\Providers\\PaymentServiceProvider',
   ),
   'deferred' => 
   array (

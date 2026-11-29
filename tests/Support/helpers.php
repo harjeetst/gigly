@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Domain\Bidding\Actions\AcceptBid;
+use App\Domain\Bidding\Models\Bid;
+use App\Domain\Contracts\Models\Contract;
 use App\Domain\Identity\Models\User;
+use App\Domain\Jobs\Models\JobPost;
 use App\Domain\Shared\ValueObjects\Money;
 use App\Domain\Wallet\Contracts\ExternalTotals;
 use App\Domain\Wallet\Data\AccountRef;
@@ -100,4 +104,15 @@ function externalTotals(array $held): void
             return $this->held;
         }
     });
+}
+
+/** A funded-ready marketplace scenario: published job, one bid, accepted. */
+function contractFor(int $amount = 50_000, array $milestones = []): Contract
+{
+    $job = JobPost::factory()->published()->create();
+    $bid = Bid::factory()->create([
+        'job_post_id' => $job->id, 'amount_minor' => $amount, 'milestones' => $milestones ?: null,
+    ]);
+
+    return app(AcceptBid::class)->handle($bid)->load('client', 'freelancer', 'milestones');
 }

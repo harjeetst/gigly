@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
+        $middleware->preventRequestForgery(except: ['webhooks/*']);
         $middleware->append(SecurityHeaders::class);
         $middleware->appendToGroup('web', EnsureNotSuspended::class);
         $middleware->alias([

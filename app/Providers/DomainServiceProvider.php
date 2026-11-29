@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Bidding\Listeners\RefundConnectsForCancelledJob;
+use App\Domain\Bidding\Models\Bid;
+use App\Domain\Bidding\Policies\BidPolicy;
+use App\Domain\Contracts\Models\Contract;
+use App\Domain\Contracts\Models\Milestone;
+use App\Domain\Contracts\Models\MilestoneSubmission;
+use App\Domain\Contracts\Policies\ContractPolicy;
 use App\Domain\Identity\Contracts\KycProvider;
 use App\Domain\Identity\Models\KycVerification;
 use App\Domain\Identity\Models\PortfolioItem;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\FakeKycProvider;
+use App\Domain\Jobs\Events\JobCancelled;
 use App\Domain\Jobs\Models\JobPost;
 use App\Domain\Jobs\Policies\JobPostPolicy;
 use App\Domain\Jobs\Search\DatabaseJobSearch;
 use App\Domain\Jobs\Search\JobSearch;
 use App\Domain\Jobs\Search\MeilisearchJobSearch;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\Refund;
 use App\Domain\Shared\Contracts\VirusScanner;
 use App\Domain\Shared\Models\StoredFile;
 use App\Domain\Shared\Services\SignatureVirusScanner;
@@ -29,6 +39,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Pennant\Feature;
 use Meilisearch\Client;
 
 /** Binds module interfaces and registers cross-module wiring. */
@@ -50,6 +61,12 @@ class DomainServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'job_post' => JobPost::class,
+            'payment' => Payment::class,
+            'refund' => Refund::class,
+            'bid' => Bid::class,
+            'contract' => Contract::class,
+            'milestone' => Milestone::class,
+            'milestone_submission' => MilestoneSubmission::class,
             'ledger_transaction' => LedgerTransaction::class,
             'payout_request' => PayoutRequest::class,
             'kyc_verification' => KycVerification::class,
@@ -58,6 +75,13 @@ class DomainServiceProvider extends ServiceProvider
         ]);
 
         Gate::policy(JobPost::class, JobPostPolicy::class);
+        Gate::policy(Bid::class, BidPolicy::class);
+        Gate::policy(Contract::class, ContractPolicy::class);
+
+        Event::listen(JobCancelled::class, RefundConnectsForCancelledJob::class);
+
+        Feature::define('milestone-proposals', fn () => true);
+        Feature::define('client-webhooks', fn () => true);
 
         Event::listen(Registered::class, function (Registered $event) {
             if ($event->user instanceof User) {
